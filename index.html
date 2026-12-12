@@ -1,0 +1,168 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c98d45"><link rel="manifest" href="manifest.json"><title>Dossier</title>
+<style>
+:root{--bg:#d3954b;--paper:#e8c48a;--ink:#2b1a0a;--red:#b3261e;--line:#8a5a22}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Courier New",monospace;
+background-image:repeating-radial-gradient(circle at 0% 100%,transparent 0 38px,rgba(90,50,10,.18) 39px 40px);min-height:100vh;padding-bottom:90px}
+header{padding:14px 16px 8px;text-align:center;position:relative}
+#av{position:absolute;top:10px;right:10px;width:60px;height:60px;image-rendering:pixelated}
+h1{font-family:Georgia,serif;font-weight:400;letter-spacing:3px;margin:6px 70px 0 0;font-size:20px;text-align:left}
+.sub{font-size:12px;margin-top:4px;text-align:left;margin-right:70px}
+.counter{display:flex;justify-content:center;gap:4px;margin:16px 0 4px}
+.counter span{background:var(--paper);border:2px solid var(--ink);width:34px;height:48px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-size:32px}
+.lbl{text-align:center;font-size:11px;letter-spacing:2px}
+section{display:none;padding:12px 16px}section.on{display:block}
+h2{font-family:Georgia,serif;font-weight:400;letter-spacing:2px;font-size:18px;border-bottom:2px solid var(--ink);padding-bottom:4px}
+.card{background:var(--paper);border:2px solid var(--ink);padding:10px;margin-bottom:12px;position:relative;box-shadow:3px 3px 0 var(--line)}
+.no{font-size:11px;opacity:.7;margin-bottom:4px}
+input,textarea{width:100%;background:#f1d9a8;border:1px solid var(--ink);font-family:inherit;font-size:15px;padding:8px;color:var(--ink);margin-bottom:6px}
+button{font-family:inherit;background:var(--ink);color:var(--paper);border:0;padding:10px 14px;font-size:14px;cursor:pointer}
+.row{display:flex;gap:8px;align-items:center}.row input[type=checkbox]{width:24px;height:24px;margin:0;accent-color:var(--ink)}
+.done .t{text-decoration:line-through;opacity:.6}
+.stamp{position:absolute;right:10px;top:8px;color:var(--red);border:2px solid var(--red);padding:1px 6px;font-size:12px;transform:rotate(-8deg);font-weight:bold;letter-spacing:1px}
+.rail{position:relative;margin-left:16px;padding-left:22px;border-left:3px dashed var(--ink)}
+.rail>.card::before,.rail>div>.card::before{content:"";position:absolute;left:-34px;top:14px;width:14px;height:14px;background:var(--red);border:2px solid var(--ink);border-radius:50%}
+.rail .card.form::before{display:none}
+.hint{font-size:11px;opacity:.7;text-align:center;margin:-4px 0 10px}
+.board{background:#a9692a;border:8px solid #5e3510;padding:22px 12px 18px;display:grid;grid-template-columns:1fr 1fr;gap:26px 14px;box-shadow:inset 0 0 24px rgba(0,0,0,.4);background-image:radial-gradient(rgba(0,0,0,.12) 1px,transparent 1.5px);background-size:6px 6px}
+.pin{position:relative;background:var(--paper);padding:16px 9px 10px;box-shadow:3px 5px 0 rgba(0,0,0,.35);transform:rotate(var(--r));cursor:pointer;font-size:12px;line-height:1.5;min-height:130px;overflow:hidden}
+.pin.w{grid-column:span 2;min-height:100px}
+.pin::before{content:"";position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff7b6e,var(--red) 60%,#5a0f0a);box-shadow:1px 2px 0 rgba(0,0,0,.4)}
+.pin .ttl{font-family:Georgia,serif;letter-spacing:2px;font-size:14px;margin:6px 0 4px;border-bottom:1px solid var(--ink)}
+.pin .big{position:absolute;right:8px;bottom:0;font-family:Georgia,serif;font-size:44px;opacity:.25;line-height:1}
+.hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.holding{animation:h .7s linear forwards}
+@keyframes h{from{box-shadow:inset 0 0 0 0 rgba(179,38,30,.0)}to{box-shadow:inset 0 -200px 0 0 rgba(179,38,30,.35)}}
+#rec{width:100%;padding:16px;font-size:16px;letter-spacing:2px}#rec.on{background:var(--red);animation:b 1s infinite}
+@keyframes b{50%{opacity:.6}}
+audio{width:100%;margin-top:6px;height:34px}
+.g{font-size:10px;border:1px solid var(--ink);padding:0 4px;margin-left:4px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--ink);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--paper);padding:16px 0;letter-spacing:0;font-size:10px}nav button.on{background:var(--red);color:#fff}
+</style></head><body>
+<header><canvas id="av" width="20" height="20"></canvas><h1>DOSSIER Nº <span>000001</span></h1><div class="sub" id="date"></div>
+<div class="counter" id="cnt"></div><div class="lbl">TÂCHES ACCOMPLIES</div></header>
+
+<section id="accueil" class="on"><div class="board">
+<div class="pin w" style="--r:-1deg" onclick="goId('agenda')"><div class="ttl">AGENDA</div><div id="pa"></div><div class="big" id="ca">0</div></div>
+<div class="pin" style="--r:2deg" onclick="goId('notes')"><div class="ttl">NOTES</div><div id="pn"></div><div class="big" id="cn">0</div></div>
+<div class="pin" style="--r:-2deg" onclick="goId('todo')"><div class="ttl">À FAIRE</div><div id="pt"></div><div class="big" id="ct">0</div></div>
+<div class="pin w" style="--r:1deg" onclick="goId('voix')"><div class="ttl">DICTAPHONE</div><div id="pv"></div><div class="big" id="cv">0</div></div>
+</div></section>
+
+<section id="agenda"><h2>AGENDA</h2><div class="rail">
+<div class="card form"><input id="ad" type="date"><input id="ah" type="time"><input id="at" placeholder="Événement"><button onclick="addA()">ENREGISTRER</button></div>
+<div class="card form"><div class="no">GOOGLE AGENDA (lecture)</div><input id="gid" placeholder="Client ID Google" onchange="localStorage.setItem('gid',this.value.trim())"><button onclick="gsync()">SYNCHRONISER</button> <span id="gst" class="no"></span></div>
+<div id="alist"></div></div>
+<div class="hint">Appui prolongé pour supprimer (hors Google)</div></section>
+
+<section id="notes"><h2>NOTES</h2><div class="rail">
+<div class="card form"><input id="nt" placeholder="Titre"><textarea id="nb" rows="3" placeholder="Contenu"></textarea><button onclick="addN()">ENREGISTRER</button></div><div id="nlist"></div></div>
+<div class="hint">Appui prolongé sur une note pour la supprimer</div></section>
+
+<section id="todo"><h2>À FAIRE</h2><div class="rail">
+<div class="card form"><input id="tt" placeholder="Nouvelle tâche"><button onclick="addT()">AJOUTER</button></div><div id="tlist"></div></div>
+<div class="hint">Plus récentes en premier · appui prolongé pour supprimer</div></section>
+
+<section id="voix"><h2>DICTAPHONE</h2>
+<div class="card form"><button id="rec" onclick="toggleRec()">● ENREGISTRER</button></div><div class="rail"><div id="rlist"></div></div>
+<div class="hint">Appui prolongé sur un enregistrement pour le supprimer</div></section>
+
+<nav><button class="on" onclick="goId('accueil')">ACCUEIL</button><button onclick="goId('agenda')">AGENDA</button><button onclick="goId('notes')">NOTES</button><button onclick="goId('todo')">À FAIRE</button><button onclick="goId('voix')">VOIX</button></nav>
+<script>
+const S=JSON.parse(localStorage.getItem('dossier')||'{"a":[],"n":[],"t":[],"done":0}');
+S.pen=S.pen||0;S.g=S.g||[];
+const store=()=>localStorage.setItem('dossier',JSON.stringify(S));
+const save=()=>{store();draw()};
+const pad=(n,l)=>String(n).padStart(l,'0');
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const ids=['accueil','agenda','notes','todo','voix'];
+function goId(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==id));document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('on',ids[i]==id));scrollTo(0,0)}
+function addA(){const t=at.value.trim();if(!t)return;S.a.push({d:ad.value,h:ah.value,t});at.value='';penWrite();save()}
+function addN(){const t=nt.value.trim(),b=nb.value.trim();if(!t&&!b)return;S.n.unshift({t,b,d:new Date().toLocaleDateString('fr-FR')});nt.value=nb.value='';penWrite();save()}
+function addT(){const t=tt.value.trim();if(!t)return;S.t.push({t,c:false,ts:Date.now()});tt.value='';penWrite();save()}
+function tog(i){const x=S.t[i];x.c=!x.c;S.done=Math.max(0,S.done+(x.c?1:-1));save()}
+function allA(){return S.a.map((e,i)=>({...e,i,src:'l'})).concat(S.g.map(e=>({...e,src:'g'}))).sort((x,y)=>((x.d||'9')+(x.h||'')).localeCompare((y.d||'9')+(y.h||'')))}
+const fd=d=>d?d.split('-').reverse().join('/'):'sans date';
+let RECS=[];
+function draw(){
+date.textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).toUpperCase();
+cnt.innerHTML=pad(S.done,6).split('').map(c=>'<span>'+c+'</span>').join('');
+const today=new Date().toISOString().slice(0,10);
+const upAll=allA().filter(e=>!e.d||e.d>=today),up=upAll.slice(0,3),pe=S.t.filter(e=>!e.c);
+ca.textContent=upAll.length;cn.textContent=S.n.length;ct.textContent=pe.length;cv.textContent=RECS.length;
+pa.innerHTML=up.length?up.map(e=>`• ${e.d?e.d.split('-').reverse().slice(0,2).join('/'):''} ${e.h||''} ${esc(e.t)}`).join('<br>'):'Rien de prévu.';
+pn.innerHTML=S.n.length?S.n.slice(0,3).map(e=>'• '+esc(e.t||e.b.slice(0,30))).join('<br>'):'Aucune fiche.';
+const ps=S.t.map((e,i)=>({...e,i})).filter(e=>!e.c).sort((a,b)=>(b.ts||0)-(a.ts||0));
+pt.innerHTML=ps.length?ps.slice(0,3).map(e=>'☐ '+esc(e.t)).join('<br>')+(ps.length>3?'<br>+ '+(ps.length-3)+' autres':''):'Tout est accompli.';
+pv.textContent=RECS.length?RECS.length+' enregistrement(s) · dernier : '+RECS[0].d:'Aucun enregistrement.';
+alist.innerHTML=allA().map((e,j)=>`<div class="card ${e.src=='l'?'hold':''}" ${e.src=='l'?`data-k="a" data-i="${e.i}"`:''}><div class="no">${e.src=='l'?'Nº '+(200+j):'GOOGLE'} · ${fd(e.d)} ${e.h||''}</div>${esc(e.t)}${e.src=='g'?'<span class="g">G</span>':''}</div>`).join('');
+nlist.innerHTML=S.n.map((e,i)=>`<div class="card hold" data-k="n" data-i="${i}"><div class="no">FICHE Nº ${pad(S.n.length-i,3)} · ${e.d}</div><b>${esc(e.t)}</b><div>${esc(e.b).replace(/\n/g,'<br>')}</div></div>`).join('');
+tlist.innerHTML=S.t.map((e,i)=>({...e,i})).sort((a,b)=>(b.ts||0)-(a.ts||0)).map(e=>`<div class="card hold ${e.c?'done':''}" data-k="t" data-i="${e.i}"><div class="row"><input type="checkbox" ${e.c?'checked':''} onchange="tog(${e.i})"><span class="t">${esc(e.t)}</span></div>${e.c?'<div class="stamp">ACCOMPLI</div>':''}</div>`).join('')}
+/* Suppression par appui prolongé */
+let timer=null,cur=null;
+function stop(){clearTimeout(timer);if(cur)cur.classList.remove('holding');cur=null}
+document.addEventListener('pointerdown',e=>{
+ if(e.target.closest('input,textarea,button,audio'))return;
+ const c=e.target.closest('.hold');if(!c)return;
+ cur=c;c.classList.add('holding');
+ timer=setTimeout(async()=>{const k=c.dataset.k;stop();
+  if(navigator.vibrate)navigator.vibrate(60);
+  if(!confirm('Supprimer cet élément ?'))return;
+  if(k=='r'){await dbDel(+c.dataset.id);await loadR()}else{S[k].splice(+c.dataset.i,1);save()}},700)});
+['pointerup','pointercancel','pointerleave','pointermove'].forEach(t=>document.addEventListener(t,e=>{if(t!='pointermove'||Math.abs(e.movementY)>3)stop()}));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.hold'))e.preventDefault()});
+/* Dictaphone */
+const dbp=new Promise((ok,ko)=>{const r=indexedDB.open('dossier-db',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=ko});
+const tx=async(m,f)=>{const db=await dbp;return new Promise((ok,ko)=>{const s=db.transaction('rec',m).objectStore('rec'),r=f(s);r.onsuccess=()=>ok(r.result);r.onerror=ko})};
+const dbDel=id=>tx('readwrite',s=>s.delete(id));
+async function loadR(){RECS=(await tx('readonly',s=>s.getAll())).sort((a,b)=>b.id-a.id);
+ rlist.innerHTML=RECS.map(r=>`<div class="card hold" data-k="r" data-id="${r.id}"><div class="no">VOIX Nº ${pad(r.id,3)} · ${r.d} · ${r.s}s</div><audio controls src="${URL.createObjectURL(r.blob)}"></audio></div>`).join('');draw()}
+let mr=null,chunks=[],t0=0;
+async function toggleRec(){
+ if(mr&&mr.state=='recording'){mr.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  mr=new MediaRecorder(st);chunks=[];t0=Date.now();
+  mr.ondataavailable=e=>chunks.push(e.data);
+  mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec.classList.remove('on');rec.textContent='● ENREGISTRER';
+   const n=new Date();await tx('readwrite',s=>s.add({blob:new Blob(chunks,{type:mr.mimeType}),d:n.toLocaleDateString('fr-FR')+' '+n.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),s:Math.round((Date.now()-t0)/1000)}));
+   penWrite();await loadR()};
+  mr.start();rec.classList.add('on');rec.textContent='■ ARRÊTER'}
+ catch(e){alert('Micro non autorisé.')}}
+/* Google Agenda (lecture seule) */
+gid.value=localStorage.getItem('gid')||'';
+function gsync(){const id=gid.value.trim();if(!id){gst.textContent='Client ID requis';return}
+ localStorage.setItem('gid',id);gst.textContent='Connexion…';
+ const go=()=>google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/calendar.readonly',callback:async r=>{
+  if(r.error){gst.textContent='Erreur : '+r.error;return}
+  try{const u='https://www.googleapis.com/calendar/v3/calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=50&timeMin='+encodeURIComponent(new Date().toISOString());
+   const j=await (await fetch(u,{headers:{Authorization:'Bearer '+r.access_token}})).json();
+   S.g=(j.items||[]).map(x=>{const s=x.start||{};return{t:x.summary||'(sans titre)',d:(s.date||s.dateTime||'').slice(0,10),h:s.dateTime?s.dateTime.slice(11,16):''}});
+   save();gst.textContent=S.g.length+' événements'}catch(e){gst.textContent='Échec'}}}).requestAccessToken();
+ if(window.google&&google.accounts)go();else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=go;s.onerror=()=>gst.textContent='Hors ligne';document.head.appendChild(s)}}
+/* Plume */
+const cn2=av.getContext('2d'),ys=[5,8,11,14];
+let tk=0,writing=false,wk=0,wline=0,nudge=0;
+const px=(x,y,c)=>{cn2.fillStyle=c;cn2.fillRect(x,y,1,1)};
+function penWrite(){if(writing)return;if(S.pen>=4)S.pen=0;writing=true;wk=0;wline=S.pen}
+document.addEventListener('input',()=>{nudge=8});
+document.addEventListener('pointerdown',e=>{if(e.target.closest('input,textarea,button,.card'))nudge=Math.max(nudge,4)});
+function frame(){cn2.clearRect(0,0,20,20);
+ for(let y=2;y<=17;y++)for(let x=2;x<=15;x++)px(x,y,(x==2||x==15||y==2||y==17)?'#8a5a22':'#f1e2bd');
+ px(2,2,'#d3954b');px(15,2,'#d3954b');px(2,17,'#d3954b');px(15,17,'#d3954b');
+ px(3,16,'#d9b676');px(14,16,'#d9b676');px(14,3,'#d9b676');
+ const lines=writing?wline:S.pen;
+ for(let i=0;i<lines;i++)for(let k=0;k<10;k++)if(k%4!=3)px(4+k,ys[i],'#2b1a0a');
+ let qx,qy;
+ if(writing){for(let k=0;k<wk;k++)if(k%4!=3)px(4+k,ys[wline],'#2b1a0a');
+  qx=4+wk;qy=ys[wline]+(tk%2);if(tk%2==0)wk++;
+  if(wk>10){writing=false;S.pen=wline+1;store()}}
+ else{const l=S.pen>0?S.pen-1:0;qx=S.pen>0?14:4;qy=ys[l];
+  if(nudge>0){qy+=tk%2;qx+=(tk%4<2)?0:-1;nudge--}else if(tk%8>=4)qy+=1}
+ px(qx,qy,'#2b1a0a');px(qx+1,qy-1,'#6b3f17');px(qx+2,qy-2,'#f3ecd8');px(qx+3,qy-3,'#f3ecd8');px(qx+3,qy-2,'#d9d0b4');px(qx+4,qy-4,'#c9a227');
+ tk++}
+frame();setInterval(frame,180);
+draw();loadR();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
